@@ -33,6 +33,7 @@ All files in this repository MUST follow this strict folder organization:
 - `pages/page1/` — Page 1 files and assets.
 - `pages/page2/` — Page 2 files and assets (`page2.html`, `css/`, `js/`, data/SVG assets).
 - `pages/page3/` — Page 3 files and assets.
+- `pages/page4/` — Page 4 (Bouquet Test) files and assets (`page4.html`, `css/`, `js/`, `video/`, `tools/lily_bouquet.py`).
 - `tests/` — All test files (`test_*.html`, `test_*.js`, and test scripts).
 
 When adding new files, place them in the matching folder above rather than the repository root, and keep relative links (`../pages/...`, `../../lock/...`) intact.

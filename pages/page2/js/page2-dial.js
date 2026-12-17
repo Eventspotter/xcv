@@ -165,7 +165,8 @@ class TransitionDialApp {
       { id: 'rose', title: 'Bloom of the Rose', subtitle: 'A Seed Sinks into Soil, Climbs & Blossoms into Life', transition: 'prism', type: 'standard', isRose: true },
       { id: 'glitch', title: 'Digital Glitch Tear', subtitle: '⚡ SPECIAL RESERVED: Classified Deep-Sector', transition: 'glitch', type: 'special' },
       { id: 'vortex', title: 'Bouquet of Lilies', subtitle: 'Lilies, Roses & a Blue Morpho Butterfly', transition: 'vortex', type: 'special' },
-      { id: 'starlight', title: 'Celestial Starlight', subtitle: 'Interactive Night Sky & Shooting Stars', transition: 'prism', type: 'standard' }
+      { id: 'starlight', title: 'Celestial Starlight', subtitle: 'Interactive Night Sky & Shooting Stars', transition: 'prism', type: 'standard' },
+      { id: 'bouquet-test', title: 'Bouquet Test', subtitle: 'Original Python Render: ASCII Lily Bouquet & Morpho', transition: 'prism', type: 'standard' }
     ];
 
     // Math & Geometry Constants matching the original website
@@ -577,6 +578,17 @@ class TransitionDialApp {
 
       this.runShaderTransition(shaderKey, fromSnapshot, toSnapshot, () => {
         window.location.href = '../page1/page1.html';
+      });
+    } else if (page.id === 'bouquet-test') {
+      const toSnapshot = document.createElement('canvas');
+      toSnapshot.width = this.stageCanvas.width;
+      toSnapshot.height = this.stageCanvas.height;
+      const tCtx = toSnapshot.getContext('2d');
+      tCtx.fillStyle = '#050505';
+      tCtx.fillRect(0, 0, toSnapshot.width, toSnapshot.height);
+
+      this.runShaderTransition(shaderKey, fromSnapshot, toSnapshot, () => {
+        window.location.href = '../page4/page4.html';
       });
     } else if (page.id === 'starlight') {
       const toSnapshot = document.createElement('canvas');
