@@ -163,10 +163,10 @@ class TransitionDialApp {
     this.pages = [
       { id: 'heart', title: 'Heart of Languages', subtitle: 'I Love You in 170 Languages (22 Official Indian + Regional + Global)', transition: 'prism', type: 'standard', isHeart: true },
       { id: 'rose', title: 'Bloom of the Rose', subtitle: 'A Seed Sinks into Soil, Climbs & Blossoms into Life', transition: 'prism', type: 'standard', isRose: true },
-      { id: 'glitch', title: 'Whispering Garden of Dreams', subtitle: 'An Enchanted Valley of Blooms, Fireflies & Alfaaz', transition: 'glitch', type: 'special', url: '../page5/index.html', bg: '#070a0d' },
-      { id: 'vortex', title: 'Bouquet of Lilies', subtitle: 'Lilies, Roses & a Blue Morpho Butterfly', transition: 'vortex', type: 'special', url: '../page1/page1.html', bg: '#050505' },
+      { id: 'glitch', title: 'Whispering Garden of Dreams', subtitle: 'An Enchanted Valley of Blooms, Fireflies & Alfaaz', transition: 'glitch', type: 'special', url: '../page5/index.html', bg: '#070a0d', hasMusic: true },
+      { id: 'vortex', title: 'Bouquet Test', subtitle: 'Illustrated Lily & Rose Bouquet with Tu Jaane Na', transition: 'vortex', type: 'special', url: '../page1/page1.html', bg: '#050505', hasMusic: true },
       { id: 'starlight', title: 'Celestial Starlight', subtitle: 'Interactive Night Sky & Shooting Stars', transition: 'prism', type: 'standard', url: '../page3/page3.html', bg: '#04060e' },
-      { id: 'bouquet-test', title: 'Bouquet Test', subtitle: 'Original Python Render: ASCII Lily Bouquet & Morpho', transition: 'prism', type: 'standard', url: '../page4/page4.html', bg: '#050505' },
+      { id: 'bouquet-test', title: 'Bouquet of Lilies', subtitle: '3D ASCII Lily Bouquet & Morpho with Tu Jaane Na', transition: 'prism', type: 'standard', url: '../page4/page4.html', bg: '#050505', hasMusic: true },
       { id: 'code-sakura', title: 'Code Sakura', subtitle: 'A Cherry Blossom Tree Growing from Code', transition: 'prism', type: 'standard', url: '../page6/index.html', bg: '#000000' },
       { id: 'love-heart-td', title: 'Heart of Devotion', subtitle: '3D Particle Heart of Love Phrases', transition: 'prism', type: 'standard', url: '../page7/index.html', bg: '#050508' },
       { id: 'love-words-flower', title: 'Petals of Love', subtitle: 'A Blooming Flower Woven from Words', transition: 'prism', type: 'standard', url: '../page8/index.html', bg: '#050505' },
@@ -439,12 +439,48 @@ class TransitionDialApp {
       ctx.translate(this.radius + popOutDist, 0);
 
       const isActive = (i === activeIndex);
+      if (page.hasMusic) {
+        const textWidth = ctx.measureText(page.title).width;
+        const padX = 18;
+        const boxH = this.fontSize + 14;
+        const boxW = textWidth + padX * 2;
+        const auraGrad = ctx.createLinearGradient(-padX, -boxH / 2, boxW - padX, boxH / 2);
+        auraGrad.addColorStop(0, isActive ? 'rgba(255, 215, 102, 0.28)' : 'rgba(255, 215, 102, 0.16)');
+        auraGrad.addColorStop(0.5, isActive ? 'rgba(130, 195, 255, 0.22)' : 'rgba(90, 175, 255, 0.12)');
+        auraGrad.addColorStop(1, isActive ? 'rgba(76, 184, 255, 0.28)' : 'rgba(76, 184, 255, 0.16)');
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.roundRect(-padX, -boxH / 2, boxW, boxH, boxH / 2);
+        ctx.fillStyle = auraGrad;
+        ctx.shadowColor = isActive ? 'rgba(255, 205, 85, 0.65)' : 'rgba(86, 180, 255, 0.45)';
+        ctx.shadowBlur = isActive ? 24 : 14;
+        ctx.fill();
+
+        const borderGrad = ctx.createLinearGradient(-padX, 0, boxW - padX, 0);
+        borderGrad.addColorStop(0, 'rgba(255, 215, 102, 0.85)');
+        borderGrad.addColorStop(1, 'rgba(76, 184, 255, 0.85)');
+        ctx.strokeStyle = borderGrad;
+        ctx.lineWidth = isActive ? 1.8 : 1.1;
+        ctx.stroke();
+        ctx.restore();
+      }
+
       if (isActive) {
-        ctx.fillStyle = '#ff7a1a'; // Signature glowing orange
-        ctx.shadowColor = 'rgba(255, 122, 26, 0.6)';
-        ctx.shadowBlur = 16;
+        if (page.hasMusic) {
+          const textGrad = ctx.createLinearGradient(0, -10, ctx.measureText(page.title).width, 10);
+          textGrad.addColorStop(0, '#ffe07d');
+          textGrad.addColorStop(1, '#78c8ff');
+          ctx.fillStyle = textGrad;
+          ctx.shadowColor = 'rgba(255, 215, 102, 0.7)';
+          ctx.shadowBlur = 18;
+        } else {
+          ctx.fillStyle = '#ff7a1a'; // Signature glowing orange
+          ctx.shadowColor = 'rgba(255, 122, 26, 0.6)';
+          ctx.shadowBlur = 16;
+        }
       } else {
-        ctx.fillStyle = 'rgba(244, 246, 248, 0.85)';
+        ctx.fillStyle = page.hasMusic ? 'rgba(248, 245, 232, 0.94)' : 'rgba(244, 246, 248, 0.85)';
         ctx.shadowBlur = 0;
       }
 
