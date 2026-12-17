@@ -168,9 +168,9 @@ class TransitionDialApp {
       { id: 'starlight', title: 'Celestial Starlight', subtitle: 'Interactive Night Sky & Shooting Stars', transition: 'prism', type: 'standard', url: '../page3/page3.html', bg: '#04060e' },
       { id: 'bouquet-test', title: 'Bouquet Test', subtitle: 'Original Python Render: ASCII Lily Bouquet & Morpho', transition: 'prism', type: 'standard', url: '../page4/page4.html', bg: '#050505' },
       { id: 'code-sakura', title: 'Code Sakura', subtitle: 'A Cherry Blossom Tree Growing from Code', transition: 'prism', type: 'standard', url: '../page6/index.html', bg: '#000000' },
-      { id: 'love-heart-td', title: 'Heart of Devotion', subtitle: '3D Particle Heart of Love Phrases', transition: 'vortex', type: 'special', url: '../page7/index.html', bg: '#050508' },
+      { id: 'love-heart-td', title: 'Heart of Devotion', subtitle: '3D Particle Heart of Love Phrases', transition: 'prism', type: 'standard', url: '../page7/index.html', bg: '#050508' },
       { id: 'love-words-flower', title: 'Petals of Love', subtitle: 'A Blooming Flower Woven from Words', transition: 'prism', type: 'standard', url: '../page8/index.html', bg: '#050505' },
-      { id: 'particle-rose-bouquet', title: 'Stardust Rose Bouquet', subtitle: 'Glowing 3D Particle Rose Bouquet', transition: 'vortex', type: 'special', url: '../page9/index.html', bg: '#050505' },
+      { id: 'particle-rose-bouquet', title: 'Stardust Rose Bouquet', subtitle: 'Glowing 3D Particle Rose Bouquet', transition: 'prism', type: 'standard', url: '../page9/index.html', bg: '#050505' },
       { id: 'moonlit-jasmine', title: 'Moonlit Jasmine', subtitle: 'Delicate Jasmine Blossoms in Code', transition: 'prism', type: 'standard', url: '../page3/jasmine.html', bg: '#050505' },
       { id: 'golden-lily', title: 'Golden Lily', subtitle: 'Luminous Lily Bloom Study', transition: 'prism', type: 'standard', url: '../page3/lily.html', bg: '#050505' }
     ];
