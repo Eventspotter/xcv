@@ -1,0 +1,554 @@
+/* Reset & Base Variables */
+:root {
+  --bg-main: #090b0e;
+  --bg-surface: #11141a;
+  --bg-card: #151921;
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-glow: rgba(255, 42, 95, 0.3);
+  
+  --color-primary: #ff2a5f;
+  --color-primary-glow: #ff4d79;
+  --color-primary-dim: rgba(255, 42, 95, 0.15);
+  
+  --color-success: #00f090;
+  --color-success-glow: rgba(0, 240, 144, 0.4);
+  --color-error: #ff3344;
+  --color-error-glow: rgba(255, 51, 68, 0.4);
+  
+  --text-main: #f0f4f8;
+  --text-muted: #828b99;
+  --text-dim: #4e5666;
+  
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--bg-main);
+  color: var(--text-main);
+  font-family: var(--font-sans);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow-x: hidden;
+  position: relative;
+  background-image: 
+    radial-gradient(circle at 50% 50%, rgba(255, 42, 95, 0.12) 0%, transparent 60%),
+    radial-gradient(circle at 80% 80%, rgba(30, 41, 59, 0.3) 0%, transparent 40%);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Page Layout Container - Zero Layout Shift */
+.app-container {
+  width: 100%;
+  max-width: 520px;
+  min-height: 100vh;
+  padding: 1.5rem 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto;
+}
+
+/* Header Bar */
+.top-nav {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 0.25rem 1.25rem;
+  border-bottom: 1px solid var(--border-subtle);
+  margin-bottom: 1.5rem;
+}
+
+.nav-back-btn, .nav-action-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-main);
+  cursor: pointer;
+  padding: 8px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s, color 0.2s;
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.nav-back-btn:hover, .nav-action-btn:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--color-primary-glow);
+}
+
+.nav-title {
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--text-main);
+}
+
+/* Dial Section Wrapper */
+.dial-section {
+  position: relative;
+  width: 320px;
+  height: 320px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0.75rem auto 1.5rem;
+  user-select: none;
+}
+
+@media (min-width: 420px) {
+  .dial-section {
+    width: 350px;
+    height: 350px;
+  }
+}
+
+/* Glowing Neon Outer Arc / Rings */
+.dial-outer-glow {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 4px solid transparent;
+  border-top-color: var(--color-primary);
+  border-bottom-color: var(--color-primary);
+  filter: drop-shadow(0 0 16px rgba(255, 42, 95, 0.75)) drop-shadow(0 0 35px rgba(255, 42, 95, 0.4));
+  pointer-events: none;
+  transition: border-color 0.4s ease, filter 0.4s ease;
+}
+
+.dial-outer-glow::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 1px dashed rgba(255, 42, 95, 0.4);
+  pointer-events: none;
+}
+
+/* Top Notch Indicator */
+.dial-pointer-notch {
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 4px;
+  height: 14px;
+  background: var(--color-primary-glow);
+  border-radius: 2px;
+  box-shadow: 0 0 10px var(--color-primary), 0 0 20px var(--color-primary);
+  z-index: 10;
+  pointer-events: none;
+}
+
+/* Rotating Wheel Body */
+.dial-wheel {
+  position: relative;
+  width: 88%;
+  height: 88%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, #1e222b 0%, #101319 65%, #0a0c10 100%);
+  box-shadow: 
+    inset 0 0 25px rgba(0, 0, 0, 0.9),
+    0 10px 30px rgba(0, 0, 0, 0.7),
+    0 0 0 1px rgba(255, 255, 255, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  touch-action: none;
+  transform: rotate(0deg);
+  transition: transform 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+}
+
+.dial-wheel:active {
+  cursor: grabbing;
+}
+
+/* SVG Ticks Layer */
+.dial-ticks-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.tick-major {
+  stroke: rgba(255, 255, 255, 0.35);
+  stroke-width: 1.5;
+}
+
+.tick-minor {
+  stroke: rgba(255, 255, 255, 0.15);
+  stroke-width: 1;
+}
+
+/* Number Items placed radially */
+.dial-digit {
+  position: absolute;
+  width: 32px;
+  height: 32px;
+  top: 50%;
+  left: 50%;
+  margin-top: -16px;
+  margin-left: -16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: color 0.2s, transform 0.2s;
+  pointer-events: auto;
+}
+
+.dial-digit:hover {
+  color: var(--text-main);
+  transform: scale(1.2);
+}
+
+.dial-digit.active-digit {
+  color: var(--color-primary-glow);
+  text-shadow: 0 0 12px var(--color-primary);
+}
+
+/* Center Static Hub */
+.dial-hub {
+  position: absolute;
+  width: 44%;
+  height: 44%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 40%, #1a1e28 0%, #0d0f14 100%);
+  border: 2px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 
+    0 4px 20px rgba(0, 0, 0, 0.8),
+    inset 0 2px 6px rgba(255, 255, 255, 0.08),
+    inset 0 0 15px rgba(0, 0, 0, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.dial-center-number {
+  font-size: 2.75rem;
+  font-weight: 800;
+  color: var(--color-primary-glow);
+  text-shadow: 0 0 20px rgba(255, 42, 95, 0.8), 0 0 40px rgba(255, 42, 95, 0.4);
+  font-family: var(--font-sans);
+  line-height: 1;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+/* Sound Button floating on dial */
+.sound-toggle-btn {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(17, 20, 26, 0.85);
+  border: 1px solid var(--border-subtle);
+  border-radius: 50%;
+  width: 34px;
+  height: 34px;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 8;
+  backdrop-filter: blur(6px);
+  transition: all 0.2s;
+}
+
+.sound-toggle-btn:hover {
+  color: var(--text-main);
+  border-color: var(--border-glow);
+}
+
+/* OTP Slots Section */
+.code-display-section {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.code-slots-wrapper {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.code-slot {
+  width: 48px;
+  height: 52px;
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-subtle);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--text-main);
+  font-family: var(--font-mono);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  transition: border-color 0.25s, box-shadow 0.25s, transform 0.25s;
+}
+
+.code-slot.filled {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 12px rgba(255, 42, 95, 0.4);
+}
+
+.code-slot.active-slot {
+  border-color: var(--text-main);
+  animation: pulse-border 1.2s infinite;
+}
+
+@keyframes pulse-border {
+  0%, 100% { border-color: rgba(255, 255, 255, 0.2); }
+  50% { border-color: var(--color-primary-glow); }
+}
+
+/* Controls / Action Row */
+.code-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+.action-chip {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-weight: 500;
+  padding: 6px 14px;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: all 0.2s;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.action-chip:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-main);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+/* Terminal / Code Inspector Box (from the video!) */
+.terminal-card {
+  width: 100%;
+  background: #0d1015;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+  margin-top: 0.5rem;
+}
+
+.terminal-header {
+  background: #141820;
+  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.terminal-dots {
+  display: flex;
+  gap: 6px;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.dot-red { background: #ff5f56; }
+.dot-yellow { background: #ffbd2e; }
+.dot-green { background: #27c93f; }
+
+.terminal-filename {
+  font-size: 0.75rem;
+  font-family: var(--font-mono);
+  color: var(--text-muted);
+}
+
+.terminal-saved {
+  font-size: 0.7rem;
+  color: #38ef7d;
+  font-family: var(--font-mono);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.terminal-body {
+  padding: 12px 14px;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: #a0aec0;
+  max-height: 180px;
+  overflow-y: auto;
+}
+
+.terminal-log-line {
+  margin-bottom: 3px;
+  word-break: break-all;
+}
+
+.terminal-log-line.log-info {
+  color: #63b3ed;
+}
+
+.terminal-log-line.log-success {
+  color: #48bb78;
+  font-weight: 600;
+}
+
+.terminal-log-line.log-error {
+  color: #f56565;
+  font-weight: 600;
+}
+
+/* Success Modal / Banner */
+.unlock-modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.85);
+  backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  z-index: 100;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+
+.unlock-modal.show-modal {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.modal-content {
+  background: #11141c;
+  border: 1.5px solid var(--color-success);
+  box-shadow: 0 0 40px var(--color-success-glow), inset 0 0 20px rgba(0, 240, 144, 0.1);
+  border-radius: 18px;
+  padding: 2rem 1.5rem;
+  width: 100%;
+  max-width: 400px;
+  text-align: center;
+  transform: scale(0.92);
+  transition: transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.unlock-modal.show-modal .modal-content {
+  transform: scale(1);
+}
+
+.modal-icon {
+  font-size: 3rem;
+  margin-bottom: 0.75rem;
+  display: inline-block;
+  animation: bounce 0.6s ease infinite alternate;
+}
+
+@keyframes bounce {
+  from { transform: translateY(0); }
+  to { transform: translateY(-8px); }
+}
+
+.modal-title {
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--color-success);
+  margin-bottom: 0.5rem;
+  letter-spacing: -0.02em;
+}
+
+.modal-desc {
+  font-size: 0.95rem;
+  color: var(--text-muted);
+  margin-bottom: 1.75rem;
+  line-height: 1.45;
+}
+
+.modal-btn {
+  background: var(--color-success);
+  color: #05140c;
+  font-weight: 700;
+  font-size: 1rem;
+  border: none;
+  padding: 14px 28px;
+  border-radius: 12px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 6px 20px var(--color-success-glow);
+  transition: transform 0.2s, box-shadow 0.2s;
+  min-height: 48px;
+  text-decoration: none;
+}
+
+.modal-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(0, 240, 144, 0.6);
+}
+
+/* Error Shake Animation */
+.shake-anim {
+  animation: shake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+@keyframes shake {
+  10%, 90% { transform: translate3d(-3px, 0, 0); }
+  20%, 80% { transform: translate3d(5px, 0, 0); }
+  30%, 50%, 70% { transform: translate3d(-6px, 0, 0); }
+  40%, 60% { transform: translate3d(6px, 0, 0); }
+}
+
+/* Success Glow for Dial */
+.dial-section.unlocked .dial-outer-glow {
+  border-top-color: var(--color-success);
+  border-bottom-color: var(--color-success);
+  filter: drop-shadow(0 0 20px rgba(0, 240, 144, 0.8)) drop-shadow(0 0 45px rgba(0, 240, 144, 0.5));
+}
+
+.dial-section.unlocked .dial-pointer-notch {
+  background: var(--color-success);
+  box-shadow: 0 0 15px var(--color-success);
+}
+
+.dial-section.unlocked .dial-center-number {
+  color: var(--color-success);
+  text-shadow: 0 0 25px rgba(0, 240, 144, 0.9);
+}

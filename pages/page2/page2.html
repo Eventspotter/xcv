@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Transition Dial Portal</title>
+  <link rel="stylesheet" href="css/page2.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- Fullscreen Interactive Rotary Stage Canvas -->
+  <canvas id="stage-canvas" class="stage-canvas" aria-label="Scroll wheel or drag to navigate internal pages, click to enter page"></canvas>
+
+  <!-- WebGL Transition Shader Overlay -->
+  <canvas id="transition-canvas" class="transition-canvas"></canvas>
+
+  <!-- Custom Cursor Ring -->
+  <div id="cursor-ring" class="cursor-ring" aria-hidden="true"></div>
+
+  <!-- Top Floating HUD -->
+  <header class="top-hud-bar">
+    <div class="hud-left">
+      <div class="hud-badge">
+        <span style="display:inline-block; width:6px; height:6px; border-radius:50%; background:#00f090; box-shadow:0 0 6px #00f090;"></span>
+        <span>CHANNEL 1901 // LOGGED IN</span>
+      </div>
+    </div>
+    <div class="hud-right">
+      <a href="../../lock/index.html" class="hud-lock-btn interactive-control" title="Lock & Return to Password Dial">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+        <span>Lock Portal</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- Bottom Right Action Hint (Matching original site!) -->
+  <div class="click-hint" id="click-hint">
+    <span class="click-hint__dot"></span>
+    <span>Click to play transition</span>
+  </div>
+
+  <!-- FULLSCREEN HEART OF LANGUAGES PAGE -->
+  <div id="heart-page-view" class="heart-page-view">
+    <nav class="heart-top-nav">
+      <button id="heart-back-to-dial" class="heart-back-btn interactive-control" title="Back to Dial Wheel">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+        <span>Dial</span>
+      </button>
+
+      <div class="heart-nav-center">
+        <span class="heart-count-pill" id="heart-count-pill">🇮🇳 22 Indian + Global Languages</span>
+      </div>
+
+      <div class="heart-nav-right">
+        <button id="heart-replay-btn" class="heart-tool-btn interactive-control" title="Replay Heart Animation">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="1 4 1 10 7 10"></polyline>
+            <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+          </svg>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Fullscreen Heart Canvas -->
+    <canvas id="heart-canvas" class="heart-fullscreen-canvas"></canvas>
+
+    <!-- Floating Tooltip -->
+    <div id="heart-tooltip" class="heart-tooltip"></div>
+  </div>
+
+  <!-- FULLSCREEN LIVING ROSE PAGE -->
+  <div id="rose-page-view" class="rose-page-view">
+    <nav class="rose-top-nav">
+      <button id="rose-back-to-dial" class="rose-back-btn interactive-control" title="Back to Dial Wheel">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+        <span>Dial</span>
+      </button>
+
+      <div class="rose-nav-right">
+        <button id="rose-replay-btn" class="rose-tool-btn interactive-control" title="Replay Growth Animation">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="1 4 1 10 7 10"></polyline>
+            <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+          </svg>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Fullscreen Rose Canvas -->
+    <canvas id="rose-canvas" class="rose-fullscreen-canvas"></canvas>
+  </div>
+
+  <!-- Internal Page Detail Modal Overlay (For Standard Metric Pages) -->
+  <div class="page-card-overlay" id="page-card-overlay">
+    <div class="overlay-modal-card">
+      <div class="overlay-card-header">
+        <span class="card-transition-badge badge-prism" id="overlay-card-badge">PRISM LIGHT SWEEP</span>
+        <button class="close-card-btn interactive-control" id="close-card-btn" aria-label="Close card">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <h2 class="overlay-card-title" id="overlay-card-title">Nexus Mission Control</h2>
+      <p class="overlay-card-subtitle" id="overlay-card-subtitle">
+        Central Hub & Telemetry Monitoring
+      </p>
+
+      <div id="default-card-content" style="width:100%;">
+        <div class="overlay-metric-row">
+          <div class="overlay-metric">
+            <span class="overlay-metric-lbl">Pipeline Status</span>
+            <span class="overlay-metric-val" style="color:#00f090;">NOMINAL</span>
+          </div>
+          <div class="overlay-metric">
+            <span class="overlay-metric-lbl">Latency</span>
+            <span class="overlay-metric-val">12ms</span>
+          </div>
+          <div class="overlay-metric">
+            <span class="overlay-metric-lbl">Bandwidth</span>
+            <span class="overlay-metric-val">4.8 GB/s</span>
+          </div>
+        </div>
+
+        <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:12px; padding:1.1rem; margin-bottom:1.5rem; font-family:var(--font-mono); font-size:0.82rem; color:var(--text-secondary); line-height:1.5;">
+          > NODE ACTIVATED VIA DIAL CONTROLLER<br>
+          > Ready to add more pages one by one as you request!
+        </div>
+      </div>
+
+      <button class="return-dial-btn interactive-control" onclick="document.getElementById('page-card-overlay').classList.remove('overlay-visible')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        <span>Back to Dial Wheel</span>
+      </button>
+    </div>
+  </div>
+
+  <script src="js/heart-animation.js"></script>
+  <script src="js/rose-animation.js"></script>
+  <script src="js/page2-dial.js"></script>
+</body>
+</html>
