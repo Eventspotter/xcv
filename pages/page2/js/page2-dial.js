@@ -565,6 +565,18 @@ class TransitionDialApp {
         window.roseInstance.start();
         this.isTransitioning = false;
       });
+    } else if (page.id === 'vortex') {
+      // Spiral Vortex Pull transition into Page 1 (Lily Bouquet & Morpho)
+      const toSnapshot = document.createElement('canvas');
+      toSnapshot.width = this.stageCanvas.width;
+      toSnapshot.height = this.stageCanvas.height;
+      const tCtx = toSnapshot.getContext('2d');
+      tCtx.fillStyle = '#050505';
+      tCtx.fillRect(0, 0, toSnapshot.width, toSnapshot.height);
+
+      this.runShaderTransition(shaderKey, fromSnapshot, toSnapshot, () => {
+        window.location.href = '../page1/page1.html';
+      });
     } else {
       // Standard metric overlay card for other pages
       this.populateCardData(page);
