@@ -4,33 +4,12 @@
   const canvas = document.getElementById("bouquet-canvas");
   const ctx = canvas.getContext("2d", { alpha: false });
   const audio = document.getElementById("bg-audio");
-  const musicBtn = document.getElementById("music-toggle");
-  const musicLabel = document.getElementById("music-label");
-
-  // Audio controls
-  let isPlaying = false;
-  function updateMusicUI(playing) {
-    isPlaying = playing;
-    musicBtn.classList.toggle("is-playing", playing);
-    musicLabel.textContent = playing ? "Pause: Tu Jaane Na" : "Play: Tu Jaane Na";
-  }
-
-  function toggleMusic() {
-    if (audio.paused) {
-      audio.play().then(() => updateMusicUI(true)).catch(() => {});
-    } else {
-      audio.pause();
-      updateMusicUI(false);
-    }
-  }
-
-  musicBtn.addEventListener("click", toggleMusic);
 
   // Attempt autoplay; fall back to first user interaction
-  audio.play().then(() => updateMusicUI(true)).catch(() => {
+  audio.play().catch(() => {
     const startOnce = () => {
       if (audio.paused) {
-        audio.play().then(() => updateMusicUI(true)).catch(() => {});
+        audio.play().catch(() => {});
       }
       window.removeEventListener("pointerdown", startOnce);
       window.removeEventListener("keydown", startOnce);
@@ -39,19 +18,18 @@
     window.addEventListener("keydown", startOnce, { once: true });
   });
 
-  // Constants matching the Python/Pygame bouquet script
   const TAU = Math.PI * 2;
   const GOLDEN = Math.PI * (3 - Math.sqrt(5));
-  const LOOP_SECONDS = 11.0;
-  const INTRO_SECONDS = 4.0;
+  const LOOP_SECONDS = 12.0;
+  const INTRO_SECONDS = 3.2;
   const START_ANGLE = (30 * Math.PI) / 180;
-  const CAMERA_TILT = (30 * Math.PI) / 180;
-  const CAMERA_DISTANCE = 17.0;
-  const VIEW_WIDTH = 6.7;
-  const CENTER_HEIGHT = 1.05;
-  const CLOSEUP_ZOOM = 2.15;
-  const CLOSEUP_SLOWDOWN = 0.62;
-  const BLOOM_START = 0.52;
+  const CAMERA_TILT = (28 * Math.PI) / 180;
+  const CAMERA_DISTANCE = 16.5;
+  const VIEW_WIDTH = 6.4;
+  const CENTER_HEIGHT = 1.1;
+  const CLOSEUP_ZOOM = 1.65;
+  const CLOSEUP_SLOWDOWN = 0.55;
+  const BLOOM_START = 0.45;
   const BLOOM_END = 1.0;
 
   const TOKENS = [
@@ -63,7 +41,7 @@
     [":;", "wrap=", "paper[]="],
     ["=-", "bow()", "ribbon[]"],
     ["\\/", "fly()", "morpho{}"],
-    ["o", "o", "@"],
+    ["o", "*", "@"],
   ];
 
   const COLORS = {
@@ -72,21 +50,21 @@
     lilyDeep: [214, 14, 100],
     lilyThroat: [190, 216, 84],
     stamen: [224, 226, 172],
-    anther: [164, 60, 16],
-    rosePink: [244, 150, 150],
-    rosePinkDark: [128, 34, 52],
-    roseCream: [250, 230, 188],
-    roseCreamDark: [146, 98, 56],
-    leafLight: [104, 158, 74],
-    leafDark: [16, 46, 26],
-    paperLight: [246, 164, 184],
-    paperDark: [150, 62, 92],
-    ribbonLight: [255, 236, 226],
-    ribbonDark: [176, 120, 124],
+    anther: [184, 72, 24],
+    rosePink: [248, 156, 162],
+    rosePinkDark: [132, 32, 54],
+    roseCream: [255, 234, 194],
+    roseCreamDark: [150, 100, 58],
+    leafLight: [112, 172, 80],
+    leafDark: [18, 52, 28],
+    paperLight: [248, 168, 190],
+    paperDark: [154, 62, 94],
+    paperRim: [255, 230, 238],
+    ribbonLight: [255, 238, 228],
+    ribbonDark: [182, 122, 128],
     morphoLight: [120, 222, 255],
     morphoBlue: [26, 120, 246],
     morphoEdge: [22, 34, 84],
-    dust: [150, 226, 255],
   };
 
   function clamp(v, lo, hi) {
@@ -106,7 +84,6 @@
     ];
   }
 
-  // Deterministic PRNG
   function mulberry32(seed) {
     let a = seed >>> 0;
     return () => {
@@ -119,73 +96,80 @@
   }
 
   const rng = mulberry32(4);
-
-  // Build static & animated 3D point cloud for the bouquet
   const points = [];
+
   function addPoint(x, y, z, r, g, b, mat, arrive, lilyIdx = -1, petalS = 0, petalPhi = 0, petalAcross = 0) {
-    points.push({
-      x, y, z,
-      r, g, b,
-      mat,
-      arrive,
-      lilyIdx,
-      petalS,
-      petalPhi,
-      petalAcross,
-    });
+    points.push({ x, y, z, r, g, b, mat, arrive, lilyIdx, petalS, petalPhi, petalAcross });
   }
 
-  // Wrapping paper cone
-  for (let i = 0; i < 1600; i++) {
-    const s = rng();
-    const a = rng() * TAU;
-    const corners = 5;
-    const wedge = Math.abs(((a / TAU) * corners + 0.2) % 1 * 2 - 1);
-    const q = s * (0.84 + 0.25 * Math.pow(wedge, 1.2));
-    const r = 0.36 + 2.4 * q + 0.08 * Math.sin(a * corners * 3);
-    const y = -4.5 + 4.7 * q;
-    const tone = clamp(0.55 + 0.25 * q + 0.1 * Math.sin(a * 15), 0, 1);
-    const c = mixColor(COLORS.paperDark, COLORS.paperLight, tone);
-    addPoint(r * Math.sin(a), y, r * Math.cos(a), c[0], c[1], c[2], 5, 0.7 * q);
-  }
-
-  // Ribbon band & bow
-  for (let i = 0; i < 320; i++) {
-    const a = rng() * TAU;
-    const h = (rng() - 0.5) * 0.34;
-    const r = 0.46;
-    const c = mixColor(COLORS.ribbonDark, COLORS.ribbonLight, 0.75 + 0.2 * Math.sin(h * 18));
-    addPoint(r * Math.sin(a), -4.2 + h, r * Math.cos(a), c[0], c[1], c[2], 6, 0.15);
-  }
-  for (const sign of [-1, 1]) {
-    for (let i = 0; i < 180; i++) {
-      const t = rng();
-      const ang = t * TAU;
-      const lx = sign * (0.45 + 0.45 * Math.sin(ang));
-      const ly = -4.15 + 0.35 * Math.sin(ang * 2);
-      const lz = 0.55 + 0.15 * Math.cos(ang);
-      const c = mixColor(COLORS.ribbonDark, COLORS.ribbonLight, 0.7 + 0.3 * t);
-      addPoint(lx, ly, lz, c[0], c[1], c[2], 6, 0.2);
+  // 1. Wrapping paper cone (dense, layered with crisp rim)
+  for (let layer = 0; layer < 2; layer++) {
+    const corners = layer === 0 ? 5 : 6;
+    const turn = layer === 0 ? 0.2 : 0.75;
+    for (let i = 0; i < 2400; i++) {
+      const s = rng();
+      const a = rng() * TAU;
+      const wedge = Math.abs(((a / TAU) * corners + turn) % 1 * 2 - 1);
+      const q = s * (0.85 + 0.24 * Math.pow(wedge, 1.2));
+      const fold = Math.sin(a * corners * 3 + 1.4 * layer);
+      const r = (0.35 + 2.45 * q + (layer * 0.08)) * (1 + 0.035 * fold);
+      const y = -4.65 + 4.85 * q - layer * 0.08 * q;
+      const tone = clamp(0.55 + 0.28 * q + 0.1 * fold, 0, 1);
+      let c = mixColor(COLORS.paperDark, COLORS.paperLight, tone);
+      if (s > 0.96) {
+        c = mixColor(c, COLORS.paperRim, 0.75);
+      }
+      addPoint(r * Math.sin(a), y, r * Math.cos(a), c[0], c[1], c[2], 5, 0.65 * q);
     }
   }
 
-  // Leaves
-  for (let i = 0; i < 750; i++) {
+  // 2. Satin ribbon band, bow loops, and flowing tails
+  for (let i = 0; i < 520; i++) {
+    const a = rng() * TAU;
+    const h = (rng() - 0.5) * 0.36;
+    const r = 0.46;
+    const c = mixColor(COLORS.ribbonDark, COLORS.ribbonLight, 0.75 + 0.2 * Math.sin(h * 18));
+    addPoint(r * Math.sin(a), -4.22 + h, r * Math.cos(a), c[0], c[1], c[2], 6, 0.12);
+  }
+  for (const sign of [-1, 1]) {
+    // Bow loops
+    for (let i = 0; i < 280; i++) {
+      const t = rng();
+      const ang = t * TAU;
+      const lx = sign * (0.48 + 0.52 * Math.sin(ang));
+      const ly = -4.15 + 0.38 * Math.sin(ang * 2);
+      const lz = 0.55 + 0.16 * Math.cos(ang);
+      const c = mixColor(COLORS.ribbonDark, COLORS.ribbonLight, 0.68 + 0.32 * t);
+      addPoint(lx, ly, lz, c[0], c[1], c[2], 6, 0.18);
+    }
+    // Flowing tails
+    for (let i = 0; i < 160; i++) {
+      const t = rng();
+      const lx = sign * (0.12 + 0.52 * t);
+      const ly = -4.25 - 1.15 * t;
+      const lz = 0.58 + 0.22 * t;
+      const c = mixColor(COLORS.ribbonDark, COLORS.ribbonLight, 0.6 + 0.35 * (1 - t));
+      addPoint(lx, ly, lz, c[0], c[1], c[2], 6, 0.22);
+    }
+  }
+
+  // 3. Lush foliage & framing leaves
+  for (let i = 0; i < 1600; i++) {
     const az = rng() * TAU;
-    const pol = (55 + rng() * 35) * (Math.PI / 180);
+    const pol = (50 + rng() * 38) * (Math.PI / 180);
     const s = rng();
-    const len = 1.45 + s * 1.1;
+    const len = 1.42 + s * 1.18;
     const x = len * Math.sin(pol) * Math.sin(az);
     const y = -0.45 + len * Math.cos(pol);
     const z = len * Math.sin(pol) * Math.cos(az);
-    const c = mixColor(COLORS.leafDark, COLORS.leafLight, 0.3 + 0.6 * s);
-    addPoint(x, y, z, c[0], c[1], c[2], 4, 0.1 + 0.75 * s);
+    const c = mixColor(COLORS.leafDark, COLORS.leafLight, 0.25 + 0.7 * s);
+    addPoint(x, y, z, c[0], c[1], c[2], 4, 0.1 + 0.7 * s);
   }
 
-  // Roses
+  // 4. Layered Roses (pink & cream)
   const roseSpots = [];
-  for (let i = 0; i < 14; i++) {
-    const pol = (25 + rng() * 55) * (Math.PI / 180);
+  for (let i = 0; i < 16; i++) {
+    const pol = (22 + rng() * 58) * (Math.PI / 180);
     const az = i * GOLDEN;
     roseSpots.push([
       Math.sin(pol) * Math.sin(az),
@@ -195,30 +179,26 @@
     ]);
   }
   for (const [ax, ay, az, isCream] of roseSpots) {
-    const ox = ax * 1.55;
-    const oy = -0.45 + ay * 1.55;
-    const oz = az * 1.55;
-    for (let k = 0; k < 140; k++) {
-      const q = k / 140;
-      const rad = 0.05 + 0.36 * Math.sqrt(q);
+    const ox = ax * 1.56;
+    const oy = -0.45 + ay * 1.56;
+    const oz = az * 1.56;
+    for (let k = 0; k < 240; k++) {
+      const q = k / 240;
+      const rad = 0.04 + 0.38 * Math.sqrt(q);
       const ang = k * GOLDEN;
       const lx = rad * Math.cos(ang);
       const lz = rad * Math.sin(ang);
-      const ly = 0.18 * (1 - q);
+      const ly = 0.2 * (1 - q);
       const c = isCream
-        ? mixColor(COLORS.roseCreamDark, COLORS.roseCream, 0.4 + 0.6 * q)
-        : mixColor(COLORS.rosePinkDark, COLORS.rosePink, 0.35 + 0.65 * q);
-      addPoint(ox + lx, oy + ly, oz + lz, c[0], c[1], c[2], 3, 0.25 + 0.65 * q);
+        ? mixColor(COLORS.roseCreamDark, COLORS.roseCream, 0.35 + 0.65 * q)
+        : mixColor(COLORS.rosePinkDark, COLORS.rosePink, 0.3 + 0.7 * q);
+      addPoint(ox + lx, oy + ly, oz + lz, c[0], c[1], c[2], 3, 0.2 + 0.65 * q);
     }
   }
 
-  // Lilies (9 flowers: inner ring of 3, outer ring of 6)
+  // 5. Lilies (9 flowers: inner ring of 3, outer ring of 6)
   const lilyAxes = [];
-  const rings = [
-    [3, 27, 30],
-    [6, 70, 0],
-  ];
-  for (const [count, polarDeg, turnDeg] of rings) {
+  for (const [count, polarDeg, turnDeg] of [[3, 27, 30], [6, 70, 0]]) {
     for (let k = 0; k < count; k++) {
       const pol = (polarDeg * Math.PI) / 180;
       const az = (TAU * k) / count + (turnDeg * Math.PI) / 180;
@@ -236,44 +216,44 @@
     const oz = axis[2] * 1.78;
     for (let petal = 0; petal < 6; petal++) {
       const phi = (TAU * petal) / 6;
-      for (let i = 0; i < 95; i++) {
+      for (let i = 0; i < 165; i++) {
         const s = rng();
         const v = (rng() - 0.5) * 2;
         const shape = Math.pow(Math.max(Math.sin(Math.PI * Math.pow(0.07 + 0.93 * s, 0.95)), 0), 0.8);
-        const across = v * shape * (petal % 2 ? 0.22 : 0.33);
+        const across = v * shape * (petal % 2 ? 0.23 : 0.34);
         const blush = smoothstep(0.9, 0.3, Math.abs(v)) * (0.25 + 0.75 * smoothstep(1.0, 0.6, s));
         let c = mixColor(COLORS.lilyWhite, COLORS.lilyPink, blush);
         const heart = Math.exp(-Math.pow(v / (0.46 - 0.22 * s), 2)) * smoothstep(1.0, 0.5, s);
-        c = mixColor(c, COLORS.lilyDeep, 0.75 * heart);
+        c = mixColor(c, COLORS.lilyDeep, 0.78 * heart);
         if (s < 0.24) {
           c = mixColor(c, COLORS.lilyThroat, 0.65 * (1 - s / 0.24));
         }
         const mat = rng() < 0.03 ? 8 : 1;
-        addPoint(ox, oy, oz, c[0], c[1], c[2], mat, 0.15 + 0.75 * s, lilyIdx, s, phi, across);
+        addPoint(ox, oy, oz, c[0], c[1], c[2], mat, 0.15 + 0.72 * s, lilyIdx, s, phi, across);
       }
     }
     // Stamens
     for (let k = 0; k < 7; k++) {
       const ang = (TAU * (k + 0.5)) / 6;
-      for (let s = 0.1; s <= 1.0; s += 0.18) {
-        const isTip = s > 0.85;
+      for (let s = 0.08; s <= 1.0; s += 0.12) {
+        const isTip = s > 0.86;
         const c = isTip ? COLORS.anther : COLORS.stamen;
         addPoint(
-          ox + Math.cos(ang) * 0.32 * s,
-          oy + 0.65 * s,
-          oz + Math.sin(ang) * 0.32 * s,
+          ox + Math.cos(ang) * 0.34 * s,
+          oy + 0.68 * s,
+          oz + Math.sin(ang) * 0.34 * s,
           c[0], c[1], c[2],
           2,
-          0.3 + 0.5 * s
+          0.25 + 0.5 * s
         );
       }
     }
   });
 
-  // Butterfly wing points
+  // 6. Blue Morpho Butterfly
   const butterflyPts = [];
-  for (let i = 0; i < 420; i++) {
-    const x = 0.05 + rng() * 0.95;
+  for (let i = 0; i < 650; i++) {
+    const x = 0.04 + rng() * 0.96;
     const z = (rng() - 0.5) * 1.4;
     const r = Math.hypot(x, z);
     if (r < 1.02) {
@@ -284,12 +264,10 @@
     }
   }
 
-  // Resize handler
   let width = 0;
   let height = 0;
-  let dpr = 1;
   function resize() {
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
     width = window.innerWidth;
     height = window.innerHeight;
     canvas.width = Math.floor(width * dpr);
@@ -318,8 +296,8 @@
     const zoom = Math.pow(CLOSEUP_ZOOM, close);
 
     const focal = (Math.min(width, height * 0.65) * CAMERA_DISTANCE) / VIEW_WIDTH;
-    const cellW = width < 640 ? 7 : 8;
-    const cellH = width < 640 ? 10 : 11;
+    const cellW = width < 640 ? 4 : 5;
+    const cellH = width < 640 ? 6 : 7;
     const cols = Math.ceil(width / cellW);
     const rows = Math.ceil(height / cellH);
     const totalCells = cols * rows;
@@ -334,10 +312,8 @@
     const halfH = height * 0.5;
 
     function projectAndPlot(wx, wy, wz, r, g, b, mat) {
-      // Rotate around Y (yaw)
       const rx = wx * cy + wz * sy;
       const rz0 = -wx * sy + wz * cy;
-      // Tilt around X
       const ry = wy * cx - rz0 * sx + CENTER_HEIGHT;
       const rz = wy * sx + rz0 * cx;
 
@@ -359,7 +335,6 @@
       }
     }
 
-    // Plot bouquet points
     for (let i = 0; i < points.length; i++) {
       const p = points[i];
       if (t < p.arrive) continue;
@@ -382,7 +357,6 @@
         wz += lz + axis[2] * heightOffset * 0.4;
       }
 
-      // Intro glow
       let r = p.r;
       let g = p.g;
       let b = p.b;
@@ -397,11 +371,11 @@
       projectAndPlot(wx, wy, wz, r, g, b, p.mat);
     }
 
-    // Plot orbiting Blue Morpho Butterfly
+    // Orbiting Blue Morpho Butterfly
     const orbit = phase;
-    const bx = 2.3 * Math.sin(orbit);
+    const bx = 2.25 * Math.sin(orbit);
     const by = 2.15 + 0.28 * Math.sin(2 * phase + 0.6);
-    const bz = 1.9 * Math.cos(orbit);
+    const bz = 1.85 * Math.cos(orbit);
     const flap = ((24 + 40 * Math.sin(30 * phase)) * Math.PI) / 180;
     const cf = Math.cos(flap);
     const sf = Math.sin(flap);
@@ -417,24 +391,21 @@
       projectAndPlot(wxL, wyR, wzR, bp.c[0], bp.c[1], bp.c[2], 7);
     }
 
-    // Clear background
     ctx.fillStyle = "#050505";
     ctx.fillRect(0, 0, width, height);
 
-    ctx.font = `700 ${cellH - 1}px "JetBrains Mono", Consolas, monospace`;
+    ctx.font = `700 ${cellH}px "JetBrains Mono", Consolas, monospace`;
     ctx.textBaseline = "top";
 
-    let letters = 0;
     for (let row = 0; row < rows; row++) {
       const yPos = row * cellH;
       for (let col = 0; col < cols; col++) {
         const idx = row * cols + col;
         const mat = mBuf[idx];
         if (mat === 0) continue;
-        letters++;
-        const r = Math.min(255, Math.round(rBuf[idx] * 1.15));
-        const g = Math.min(255, Math.round(gBuf[idx] * 1.15));
-        const b = Math.min(255, Math.round(bBuf[idx] * 1.15));
+        const r = Math.min(255, Math.round(rBuf[idx] * 1.18));
+        const g = Math.min(255, Math.round(gBuf[idx] * 1.18));
+        const b = Math.min(255, Math.round(bBuf[idx] * 1.18));
         const lum = 0.3 * r + 0.59 * g + 0.11 * b;
         const tier = lum > 118 ? 2 : lum > 52 ? 1 : 0;
         const token = TOKENS[mat][tier];
@@ -443,23 +414,6 @@
         ctx.fillText(ch, col * cellW, yPos);
       }
     }
-
-    // Draw HUD
-    const margin = width < 640 ? 18 : 36;
-    const hudSize = width < 640 ? 12 : 14;
-    ctx.font = `600 ${hudSize}px "JetBrains Mono", Consolas, monospace`;
-    const deg = (((yaw * 180) / Math.PI) % 360 + 360) % 360;
-    const lines = [
-      ["halilcolak.dev", "#bebebe"],
-      [`rotation ${deg.toFixed(2).padStart(6, "0")}°   bloom ${Math.round(bloom * 100)}%`, "#828282"],
-      [`letters ${letters.toLocaleString()}`, "#828282"],
-    ];
-    const lineH = hudSize * 1.35;
-    const top = height - margin - lineH * lines.length;
-    lines.forEach(([text, color], i) => {
-      ctx.fillStyle = color;
-      ctx.fillText(text, margin, top + i * lineH);
-    });
 
     requestAnimationFrame(renderFrame);
   }
