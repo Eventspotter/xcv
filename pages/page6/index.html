@@ -49,7 +49,7 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
 // --------------------------------------------------------------- renderer --
 let W = innerWidth, H = innerHeight;
-const UPX = { value: (window.devicePixelRatio || 1) * H };   // used to size the blossom sprites
+const UPX = { value: Math.min(window.devicePixelRatio || 1, 2) * H };   // used to size the blossom sprites
 const canvas = document.getElementById('gl');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); renderer.setSize(W, H);
