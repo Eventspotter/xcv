@@ -163,10 +163,16 @@ class TransitionDialApp {
     this.pages = [
       { id: 'heart', title: 'Heart of Languages', subtitle: 'I Love You in 170 Languages (22 Official Indian + Regional + Global)', transition: 'prism', type: 'standard', isHeart: true },
       { id: 'rose', title: 'Bloom of the Rose', subtitle: 'A Seed Sinks into Soil, Climbs & Blossoms into Life', transition: 'prism', type: 'standard', isRose: true },
-      { id: 'glitch', title: 'Whispering Garden of Dreams', subtitle: 'An Enchanted Valley of Blooms, Fireflies & Alfaaz', transition: 'glitch', type: 'special' },
-      { id: 'vortex', title: 'Bouquet of Lilies', subtitle: 'Lilies, Roses & a Blue Morpho Butterfly', transition: 'vortex', type: 'special' },
-      { id: 'starlight', title: 'Celestial Starlight', subtitle: 'Interactive Night Sky & Shooting Stars', transition: 'prism', type: 'standard' },
-      { id: 'bouquet-test', title: 'Bouquet Test', subtitle: 'Original Python Render: ASCII Lily Bouquet & Morpho', transition: 'prism', type: 'standard' }
+      { id: 'glitch', title: 'Whispering Garden of Dreams', subtitle: 'An Enchanted Valley of Blooms, Fireflies & Alfaaz', transition: 'glitch', type: 'special', url: '../page5/index.html', bg: '#070a0d' },
+      { id: 'vortex', title: 'Bouquet of Lilies', subtitle: 'Lilies, Roses & a Blue Morpho Butterfly', transition: 'vortex', type: 'special', url: '../page1/page1.html', bg: '#050505' },
+      { id: 'starlight', title: 'Celestial Starlight', subtitle: 'Interactive Night Sky & Shooting Stars', transition: 'prism', type: 'standard', url: '../page3/page3.html', bg: '#04060e' },
+      { id: 'bouquet-test', title: 'Bouquet Test', subtitle: 'Original Python Render: ASCII Lily Bouquet & Morpho', transition: 'prism', type: 'standard', url: '../page4/page4.html', bg: '#050505' },
+      { id: 'code-sakura', title: 'Code Sakura', subtitle: 'A Cherry Blossom Tree Growing from Code', transition: 'prism', type: 'standard', url: '../page6/index.html', bg: '#000000' },
+      { id: 'love-heart-td', title: 'Heart of Devotion', subtitle: '3D Particle Heart of Love Phrases', transition: 'vortex', type: 'special', url: '../page7/index.html', bg: '#050508' },
+      { id: 'love-words-flower', title: 'Petals of Love', subtitle: 'A Blooming Flower Woven from Words', transition: 'prism', type: 'standard', url: '../page8/index.html', bg: '#050505' },
+      { id: 'particle-rose-bouquet', title: 'Stardust Rose Bouquet', subtitle: 'Glowing 3D Particle Rose Bouquet', transition: 'vortex', type: 'special', url: '../page9/index.html', bg: '#050505' },
+      { id: 'moonlit-jasmine', title: 'Moonlit Jasmine', subtitle: 'Delicate Jasmine Blossoms in Code', transition: 'prism', type: 'standard', url: '../page3/jasmine.html', bg: '#050505' },
+      { id: 'golden-lily', title: 'Golden Lily', subtitle: 'Luminous Lily Bloom Study', transition: 'prism', type: 'standard', url: '../page3/lily.html', bg: '#050505' }
     ];
 
     // Math & Geometry Constants matching the original website
@@ -567,51 +573,16 @@ class TransitionDialApp {
         window.roseInstance.start();
         this.isTransitioning = false;
       });
-    } else if (page.id === 'glitch') {
-      // Glitch Tear transition into Page 5 (Whispering Garden of Dreams)
+    } else if (page.url) {
       const toSnapshot = document.createElement('canvas');
       toSnapshot.width = this.stageCanvas.width;
       toSnapshot.height = this.stageCanvas.height;
       const tCtx = toSnapshot.getContext('2d');
-      tCtx.fillStyle = '#070a0d';
+      tCtx.fillStyle = page.bg || '#050505';
       tCtx.fillRect(0, 0, toSnapshot.width, toSnapshot.height);
 
       this.runShaderTransition(shaderKey, fromSnapshot, toSnapshot, () => {
-        window.location.href = '../page5/index.html';
-      });
-    } else if (page.id === 'vortex') {
-      // Spiral Vortex Pull transition into Page 1 (Lily Bouquet & Morpho)
-      const toSnapshot = document.createElement('canvas');
-      toSnapshot.width = this.stageCanvas.width;
-      toSnapshot.height = this.stageCanvas.height;
-      const tCtx = toSnapshot.getContext('2d');
-      tCtx.fillStyle = '#050505';
-      tCtx.fillRect(0, 0, toSnapshot.width, toSnapshot.height);
-
-      this.runShaderTransition(shaderKey, fromSnapshot, toSnapshot, () => {
-        window.location.href = '../page1/page1.html';
-      });
-    } else if (page.id === 'bouquet-test') {
-      const toSnapshot = document.createElement('canvas');
-      toSnapshot.width = this.stageCanvas.width;
-      toSnapshot.height = this.stageCanvas.height;
-      const tCtx = toSnapshot.getContext('2d');
-      tCtx.fillStyle = '#050505';
-      tCtx.fillRect(0, 0, toSnapshot.width, toSnapshot.height);
-
-      this.runShaderTransition(shaderKey, fromSnapshot, toSnapshot, () => {
-        window.location.href = '../page4/page4.html';
-      });
-    } else if (page.id === 'starlight') {
-      const toSnapshot = document.createElement('canvas');
-      toSnapshot.width = this.stageCanvas.width;
-      toSnapshot.height = this.stageCanvas.height;
-      const tCtx = toSnapshot.getContext('2d');
-      tCtx.fillStyle = '#04060e';
-      tCtx.fillRect(0, 0, toSnapshot.width, toSnapshot.height);
-
-      this.runShaderTransition(shaderKey, fromSnapshot, toSnapshot, () => {
-        window.location.href = '../page3/page3.html';
+        window.location.href = page.url;
       });
     } else {
       // Standard metric overlay card for other pages
