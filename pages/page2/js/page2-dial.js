@@ -177,7 +177,7 @@ class TransitionDialApp {
 
     // Math & Geometry Constants matching the original website
     this.radius = 640;             // Arc radius (yi)
-    this.stepAngle = 0.074;        // Angle per item in radians (Ka)
+    this.stepAngle = 0.088;        // Angle per item in radians (Ka)
     this.sensitivity = this.radius * this.stepAngle; // f1
     this.popOut = 92;              // Active item pop-out displacement (mv)
     this.dotRadius = 6;            // Indicator red dot radius (vv)
@@ -441,8 +441,8 @@ class TransitionDialApp {
       const isActive = (i === activeIndex);
       if (page.hasMusic) {
         const textWidth = ctx.measureText(page.title).width;
-        const padX = 18;
-        const boxH = this.fontSize + 14;
+        const padX = 14;
+        const boxH = this.fontSize + 6;
         const boxW = textWidth + padX * 2;
         const auraGrad = ctx.createLinearGradient(-padX, -boxH / 2, boxW - padX, boxH / 2);
         auraGrad.addColorStop(0, isActive ? 'rgba(255, 215, 102, 0.28)' : 'rgba(255, 215, 102, 0.16)');
