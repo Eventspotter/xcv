@@ -164,7 +164,8 @@ class TransitionDialApp {
       { id: 'heart', title: 'Heart of Languages', subtitle: 'I Love You in 170 Languages (22 Official Indian + Regional + Global)', transition: 'prism', type: 'standard', isHeart: true },
       { id: 'rose', title: 'Bloom of the Rose', subtitle: 'A Seed Sinks into Soil, Climbs & Blossoms into Life', transition: 'prism', type: 'standard', isRose: true },
       { id: 'glitch', title: 'Digital Glitch Tear', subtitle: '⚡ SPECIAL RESERVED: Classified Deep-Sector', transition: 'glitch', type: 'special' },
-      { id: 'vortex', title: 'Spiral Vortex Pull', subtitle: '🌀 SPECIAL RESERVED: Singularity Grav-Core', transition: 'vortex', type: 'special' }
+      { id: 'vortex', title: 'Bouquet of Lilies', subtitle: 'Lilies, Roses & a Blue Morpho Butterfly', transition: 'vortex', type: 'special' },
+      { id: 'starlight', title: 'Celestial Starlight', subtitle: 'Interactive Night Sky & Shooting Stars', transition: 'prism', type: 'standard' }
     ];
 
     // Math & Geometry Constants matching the original website
@@ -576,6 +577,17 @@ class TransitionDialApp {
 
       this.runShaderTransition(shaderKey, fromSnapshot, toSnapshot, () => {
         window.location.href = '../page1/page1.html';
+      });
+    } else if (page.id === 'starlight') {
+      const toSnapshot = document.createElement('canvas');
+      toSnapshot.width = this.stageCanvas.width;
+      toSnapshot.height = this.stageCanvas.height;
+      const tCtx = toSnapshot.getContext('2d');
+      tCtx.fillStyle = '#04060e';
+      tCtx.fillRect(0, 0, toSnapshot.width, toSnapshot.height);
+
+      this.runShaderTransition(shaderKey, fromSnapshot, toSnapshot, () => {
+        window.location.href = '../page3/page3.html';
       });
     } else {
       // Standard metric overlay card for other pages
