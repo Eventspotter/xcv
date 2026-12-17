@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Whispering Garden of Dreams</title>
+    <script type="module" crossorigin src="./assets/index-BtchKn7L.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-ClwV-Leu.css">
+    <style>
+      .garden-lock-btn {
+        position: fixed;
+        top: 16px;
+        left: 16px;
+        z-index: 9999;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 44px;
+        min-width: 44px;
+        padding: 0 14px;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        background: rgba(15, 15, 20, 0.55);
+        backdrop-filter: blur(8px);
+        color: #f5f5f5;
+        font-family: system-ui, -apple-system, sans-serif;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: background 0.2s ease, border-color 0.2s ease;
+      }
+      .garden-lock-btn:hover {
+        background: rgba(30, 30, 40, 0.82);
+        border-color: rgba(250, 160, 200, 0.65);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <a href="../../lock/index.html" class="garden-lock-btn" title="Return to Lock Screen">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+      </svg>
+      <span>Lock</span>
+    </a>
+    <audio id="bg-audio" src="../../music/alfaaz.mp3" loop preload="auto"></audio>
+    <script>
+      (() => {
+        const audio = document.getElementById("bg-audio");
+        if (!audio) return;
+        audio.play().catch(() => {
+          const start = () => audio.play().catch(() => {});
+          window.addEventListener("pointerdown", start, { once: true });
+          window.addEventListener("keydown", start, { once: true });
+        });
+      })();
+    </script>
+  </body>
+</html>

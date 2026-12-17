@@ -163,7 +163,7 @@ class TransitionDialApp {
     this.pages = [
       { id: 'heart', title: 'Heart of Languages', subtitle: 'I Love You in 170 Languages (22 Official Indian + Regional + Global)', transition: 'prism', type: 'standard', isHeart: true },
       { id: 'rose', title: 'Bloom of the Rose', subtitle: 'A Seed Sinks into Soil, Climbs & Blossoms into Life', transition: 'prism', type: 'standard', isRose: true },
-      { id: 'glitch', title: 'Digital Glitch Tear', subtitle: '⚡ SPECIAL RESERVED: Classified Deep-Sector', transition: 'glitch', type: 'special' },
+      { id: 'glitch', title: 'Whispering Garden of Dreams', subtitle: 'An Enchanted Valley of Blooms, Fireflies & Alfaaz', transition: 'glitch', type: 'special' },
       { id: 'vortex', title: 'Bouquet of Lilies', subtitle: 'Lilies, Roses & a Blue Morpho Butterfly', transition: 'vortex', type: 'special' },
       { id: 'starlight', title: 'Celestial Starlight', subtitle: 'Interactive Night Sky & Shooting Stars', transition: 'prism', type: 'standard' },
       { id: 'bouquet-test', title: 'Bouquet Test', subtitle: 'Original Python Render: ASCII Lily Bouquet & Morpho', transition: 'prism', type: 'standard' }
@@ -566,6 +566,18 @@ class TransitionDialApp {
         }
         window.roseInstance.start();
         this.isTransitioning = false;
+      });
+    } else if (page.id === 'glitch') {
+      // Glitch Tear transition into Page 5 (Whispering Garden of Dreams)
+      const toSnapshot = document.createElement('canvas');
+      toSnapshot.width = this.stageCanvas.width;
+      toSnapshot.height = this.stageCanvas.height;
+      const tCtx = toSnapshot.getContext('2d');
+      tCtx.fillStyle = '#070a0d';
+      tCtx.fillRect(0, 0, toSnapshot.width, toSnapshot.height);
+
+      this.runShaderTransition(shaderKey, fromSnapshot, toSnapshot, () => {
+        window.location.href = '../page5/index.html';
       });
     } else if (page.id === 'vortex') {
       // Spiral Vortex Pull transition into Page 1 (Lily Bouquet & Morpho)
