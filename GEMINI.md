@@ -39,6 +39,7 @@ All files in this repository MUST follow this strict folder organization:
 - `pages/page7/` — Page 7 (Heart of Devotion) files (`index.html`, `fonts/`).
 - `pages/page8/` — Page 8 (Petals of Love) standalone bundle (`index.html`).
 - `pages/page9/` — Page 9 (Stardust Rose Bouquet) standalone bundle (`index.html`).
+- `pages/page10/` — Page 10 (Flower Garden Test) true 3D procedural flower garden (`index.html`).
 - `tests/` — All test files (`test_*.html`, `test_*.js`, and test scripts).
 
 When adding new files, place them in the matching folder above rather than the repository root, and keep relative links (`../pages/...`, `../../lock/...`) intact.

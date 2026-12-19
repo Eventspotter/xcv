@@ -172,7 +172,8 @@ class TransitionDialApp {
       { id: 'love-words-flower', title: 'Petals of Love', subtitle: 'A Blooming Flower Woven from Words', transition: 'prism', type: 'standard', url: '../page8/index.html', bg: '#050505' },
       { id: 'particle-rose-bouquet', title: 'Stardust Rose Bouquet', subtitle: 'Glowing 3D Particle Rose Bouquet', transition: 'prism', type: 'standard', url: '../page9/index.html', bg: '#050505' },
       { id: 'moonlit-jasmine', title: 'Moonlit Jasmine', subtitle: 'Delicate Jasmine Blossoms in Code', transition: 'prism', type: 'standard', url: '../page3/jasmine.html', bg: '#050505' },
-      { id: 'golden-lily', title: 'Golden Lily', subtitle: 'Luminous Lily Bloom Study', transition: 'prism', type: 'standard', url: '../page3/lily.html', bg: '#050505' }
+      { id: 'golden-lily', title: 'Golden Lily', subtitle: 'Luminous Lily Bloom Study', transition: 'prism', type: 'standard', url: '../page3/lily.html', bg: '#050505' },
+      { id: 'flower-garden-test', title: 'Flower Garden Test', subtitle: 'True 3D Procedural Flower Meadow & Butterflies', transition: 'prism', type: 'standard', url: '../page10/index.html', bg: '#0a1410', hasMusic: true }
     ];
 
     // Math & Geometry Constants matching the original website
